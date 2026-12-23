@@ -53,13 +53,19 @@ internal object ReminderNotifications {
     fun canUseFullScreenIntent(context: Context): Boolean =
         Build.VERSION.SDK_INT < 34 || context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
+    fun canScheduleExactAlarms(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
     fun updateNext(context: Context) {
         val preferences = RipplePreferences(context)
         val values = preferences.load()
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         val pendingIntent = alarmIntent(context)
 
-        if (!values.remindersEnabled || !hasPermission(context) || !canUseFullScreenIntent(context)) {
+        if (!values.remindersEnabled || !hasPermission(context) ||
+            !canUseFullScreenIntent(context) || !canScheduleExactAlarms(context)
+        ) {
             alarmManager.cancel(pendingIntent)
             return
         }
@@ -76,7 +82,12 @@ internal object ReminderNotifications {
                 LocalDateTime.now(),
             ).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         }
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMillis, pendingIntent)
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMillis, pendingIntent)
+        } catch (_: SecurityException) {
+            // Exact alarm access can be revoked between the permission check and scheduling.
+            alarmManager.cancel(pendingIntent)
+        }
     }
 
     fun snooze(context: Context, minutes: Int) {
@@ -139,7 +150,9 @@ internal object ReminderNotifications {
     private fun receiveReminder(context: Context) {
         val preferences = RipplePreferences(context)
         val values = preferences.load()
-        if (values.remindersEnabled && hasPermission(context) && canUseFullScreenIntent(context)) {
+        if (values.remindersEnabled && hasPermission(context) &&
+            canUseFullScreenIntent(context) && canScheduleExactAlarms(context)
+        ) {
             createChannel(context)
             val soundEnabled = isSoundEnabled(context)
             val alarmIntent = alarmActivityIntent(context, soundEnabled = soundEnabled)
@@ -259,6 +272,6 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
 
 class ReminderBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action == Intent.ACTION_BOOT_COMPLETED) ReminderNotifications.updateNext(context)
+        if (intent?.action != null) ReminderNotifications.updateNext(context)
     }
 }

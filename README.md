@@ -13,7 +13,7 @@ Ripple is an Android hydration check-in app. It lets you log drinks, track daily
 
 ## Permissions
 
-Ripple keeps its main screens behind a permission page until notifications are enabled and, on Android versions that expose it, full-screen reminder access is allowed. If a permission is denied, the page stays available with buttons to retry or open Android settings.
+Ripple keeps its main screens behind a permission page until notifications, exact reminder timing, and (on Android versions that expose it) full-screen reminder access are allowed. On Android 12 and newer, allow Ripple under Android Settings → Apps → Special app access → Alarms & reminders. If a permission is denied, the page stays available with buttons to retry or open Android settings.
 
 Android controls when it can show a full-screen notification. A fully powered-off phone cannot receive reminders. Alarm volume and Android sound settings also affect whether reminder audio is audible.
 

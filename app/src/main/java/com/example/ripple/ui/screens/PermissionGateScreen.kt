@@ -40,9 +40,11 @@ import com.example.ripple.ui.paleBlue
 internal fun PermissionGateScreen(
     notificationsEnabled: Boolean,
     fullScreenAccessEnabled: Boolean,
+    exactAlarmAccessEnabled: Boolean,
     onRequestNotifications: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenFullScreenSettings: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(page), contentAlignment = Alignment.Center) {
         Column(
@@ -65,7 +67,7 @@ internal fun PermissionGateScreen(
                 textAlign = TextAlign.Center,
             )
             Text(
-                "Ripple needs notifications and full-screen reminder access before you can use the app. You can change these permissions in Android settings later.",
+                "Ripple needs notifications, exact reminder timing, and full-screen access before you can use the app. You can change these permissions in Android settings later.",
                 color = muted,
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
@@ -88,8 +90,19 @@ internal fun PermissionGateScreen(
                     Text("Open notification settings", color = blueDark)
                 }
             }
+            if (!exactAlarmAccessEnabled) {
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = onOpenExactAlarmSettings,
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = blue),
+                ) {
+                    Text("Allow exact reminder timing", fontWeight = FontWeight.SemiBold)
+                }
+            }
             if (!fullScreenAccessEnabled) {
-                Spacer(Modifier.height(if (notificationsEnabled) 24.dp else 12.dp))
+                Spacer(Modifier.height(12.dp))
                 Button(
                     onClick = onOpenFullScreenSettings,
                     modifier = Modifier.fillMaxWidth().height(54.dp),

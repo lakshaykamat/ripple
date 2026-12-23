@@ -60,7 +60,8 @@ fun RippleApp(resumeRevision: Int = 0) {
     val scope = rememberCoroutineScope()
     val notificationsAllowed = ReminderNotifications.hasPermission(context)
     val fullScreenAlarmAllowed = ReminderNotifications.canUseFullScreenIntent(context)
-    val permissionsReady = notificationsAllowed && fullScreenAlarmAllowed
+    val exactAlarmAllowed = ReminderNotifications.canScheduleExactAlarms(context)
+    val permissionsReady = notificationsAllowed && fullScreenAlarmAllowed && exactAlarmAllowed
     var route by rememberSaveable { mutableStateOf("today") }
     var historyWeek by rememberSaveable { mutableIntStateOf(0) }
     var showScheduleDialog by remember { mutableStateOf(false) }
@@ -93,6 +94,22 @@ fun RippleApp(resumeRevision: Int = 0) {
             context.startActivity(
                 Intent(
                     AndroidSettings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    Uri.parse("package:${context.packageName}"),
+                ),
+            )
+        } catch (_: android.content.ActivityNotFoundException) {
+            context.startActivity(
+                Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")),
+            )
+        }
+    }
+
+    fun openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        try {
+            context.startActivity(
+                Intent(
+                    AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                     Uri.parse("package:${context.packageName}"),
                 ),
             )
@@ -162,9 +179,11 @@ fun RippleApp(resumeRevision: Int = 0) {
             PermissionGateScreen(
                 notificationsEnabled = notificationsAllowed,
                 fullScreenAccessEnabled = fullScreenAlarmAllowed,
+                exactAlarmAccessEnabled = exactAlarmAllowed,
                 onRequestNotifications = ::requestNotificationAccess,
                 onOpenNotificationSettings = ::openNotificationSettings,
                 onOpenFullScreenSettings = ::openFullScreenSettings,
+                onOpenExactAlarmSettings = ::openExactAlarmSettings,
             )
         } else Scaffold(
             containerColor = page,
