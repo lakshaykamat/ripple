@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WaterDrop
@@ -22,16 +21,18 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ripple.R
 
 private val alarmBackground = Color(0xFF10283C)
 private val alarmBlue = Color(0xFF76B9D2)
@@ -49,12 +50,12 @@ internal fun ReminderAlarmScreen(isTestAlarm: Boolean, onSnooze: () -> Unit, onD
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Surface(shape = CircleShape, color = Color(0xFF1E425A), modifier = Modifier.size(96.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.WaterDrop, contentDescription = null, tint = alarmBlue, modifier = Modifier.size(48.dp))
-                }
-            }
-            Spacer(Modifier.height(36.dp))
+            Image(
+                painter = painterResource(R.drawable.glass_of_water),
+                contentDescription = "A glass half full of water",
+                modifier = Modifier.size(148.dp),
+            )
+            Spacer(Modifier.height(24.dp))
             Text(
                 if (isTestAlarm) "Test reminder" else "Time for a glass of water",
                 color = alarmText,
