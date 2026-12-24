@@ -67,7 +67,7 @@ internal fun PermissionGateScreen(
                 textAlign = TextAlign.Center,
             )
             Text(
-                "Ripple needs notifications, exact reminder timing, and full-screen access before you can use the app. You can change these permissions in Android settings later.",
+                "Ripple needs notification access and Android’s Alarms & reminders access to deliver reminders on time. Full-screen access lets reminders open over the lock screen.",
                 color = muted,
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
@@ -98,7 +98,7 @@ internal fun PermissionGateScreen(
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = blue),
                 ) {
-                    Text("Allow exact reminder timing", fontWeight = FontWeight.SemiBold)
+                    Text("Allow alarms & reminders", fontWeight = FontWeight.SemiBold)
                 }
             }
             if (!fullScreenAccessEnabled) {
