@@ -108,3 +108,7 @@ Issues and pull requests are welcome.
 3. Run `./gradlew :app:testDebugUnitTest` and describe the behavior you verified in your pull request.
 
 Please keep signing credentials and generated build files out of commits.
+
+## Website assets
+
+The landing page uses the app's Ripple logo, water illustration, and screenshots captured from the Android release build. Its locally hosted Roboto fonts and Material Design icons are distributed under the licenses in [fonts](site-assets/fonts/LICENSE.txt) and [icons](site-assets/icons/LICENSE.txt).

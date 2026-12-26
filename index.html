@@ -79,28 +79,13 @@
           </div>
           <p class="hero-note">Android 10+ <span aria-hidden="true">·</span> Free to use <span aria-hidden="true">·</span> Source on GitHub</p>
         </div>
-        <div class="hero-art" role="img" aria-label="Illustration of Ripple's daily progress screen and water reminder">
+        <div class="hero-art" aria-label="Ripple app preview">
           <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
           <div class="device">
-            <div class="device-camera"></div>
-            <div class="device-screen">
-              <div class="device-status"><span>9:41</span><span>● ▮ ▴</span></div>
-              <div class="device-title">Today <span>⚙</span></div>
-              <div class="mini-caption">Next check-in</div>
-              <div class="countdown">00:42:18</div>
-              <div class="progress-card">
-                <div class="ring"><div><strong>5</strong><small>drinks logged</small><small>daily goal: 8</small></div></div>
-                <div class="mini-percent">63% of your daily goal</div>
-                <div class="mini-button">＋ &nbsp; Log a drink</div>
-              </div>
-              <div class="mini-heading">Your day</div>
-              <div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="mini-caption">5 of 8 logged today</div>
-              <div class="device-tabs"><span>◉<small>Today</small></span><span>▥<small>History</small></span><span>⚙<small>Settings</small></span></div>
-            </div>
+            <img src="site-assets/today.webp" alt="Ripple Today screen showing five of eight drinks logged" width="540" height="1200" fetchpriority="high">
           </div>
           <div class="reminder-bubble">
-            <div class="bubble-icon">●</div>
+            <div class="bubble-icon"><img src="site-assets/glass-of-water.webp" alt="" width="44" height="44"></div>
             <div><strong>Water check-in</strong><small>Time for a glass of water</small></div>
           </div>
         </div>
@@ -110,15 +95,15 @@
       <div class="section-heading"><p class="kicker">Features</p><h2 id="features-title">Everything you need to build a habit</h2><p>Simple tools for a more consistent routine.</p></div>
       <div class="feature-grid">
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></div>
+          <div class="feature-icon" aria-hidden="true"><span class="material-icon icon-notifications_active"></span></div>
           <h3>Scheduled reminders</h3><p>Choose your active hours and a 30-, 45-, or 60-minute interval. Snooze a reminder for 15 minutes when needed.</p>
         </article>
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c-3 5-8 9-8 14a8 8 0 0 0 16 0c0-5-5-9-8-14Z"/><path d="m8 16 3 3 5-6"/></svg></div>
+          <div class="feature-icon" aria-hidden="true"><span class="material-icon icon-water_drop"></span></div>
           <h3>One-tap check-ins</h3><p>Log a drink in a tap and follow your progress toward the daily goal of eight check-ins. No volume entry required.</p>
         </article>
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V6m5 10V9"/></svg></div>
+          <div class="feature-icon" aria-hidden="true"><span class="material-icon icon-bar_chart"></span></div>
           <h3>Weekly history</h3><p>Review daily totals, goal days, and your current streak in a straightforward weekly view.</p>
         </article>
       </div>
@@ -127,8 +112,14 @@
       <div class="shell section preview-grid">
         <div class="section-heading"><p class="kicker">App preview</p><h2 id="preview-title">A clear view of your routine</h2><p>Move between Today, History, and Settings to check in, review progress, and adjust your schedule.</p></div>
         <div class="preview-cards">
-          <article class="preview-card"><span class="preview-label">History</span><div class="chart" aria-hidden="true"><i style="--bar:50%"></i><i style="--bar:75%"></i><i style="--bar:62%"></i><i style="--bar:100%"></i><i style="--bar:75%"></i><i style="--bar:88%"></i><i style="--bar:40%"></i></div><p>See daily totals across the week.</p></article>
-          <article class="preview-card"><span class="preview-label">Settings</span><div class="setting-line"><span>Reminders</span><i></i></div><div class="setting-line"><span>Active hours</span><strong>8 AM – 9 PM</strong></div><div class="setting-line"><span>Interval</span><strong>60 min</strong></div><p>Make reminders fit your day.</p></article>
+          <figure class="preview-card">
+            <img src="site-assets/history.webp" alt="Ripple History screen with weekly progress and logged days" width="540" height="1200" loading="lazy">
+            <figcaption>History</figcaption>
+          </figure>
+          <figure class="preview-card">
+            <img src="site-assets/settings.webp" alt="Ripple Settings screen with reminder hours and interval controls" width="540" height="1200" loading="lazy">
+            <figcaption>Settings</figcaption>
+          </figure>
         </div>
       </div>
     </section>
