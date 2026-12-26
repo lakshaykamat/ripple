@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val signingProperties = Properties().apply {
+    val file = rootProject.file(".signing/signing.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+
+fun signingValue(environment: String, property: String): String? =
+    providers.environmentVariable(environment).orNull ?: signingProperties.getProperty(property)
 
 android {
     namespace = "com.example.ripple"
@@ -13,14 +23,23 @@ android {
         applicationId = "com.example.ripple"
         minSdk = 29
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file(signingValue("RIPPLE_KEYSTORE_FILE", "storeFile") ?: ".signing/ripple-release.jks")
+            storePassword = signingValue("RIPPLE_KEYSTORE_PASSWORD", "storePassword")
+            keyAlias = signingValue("RIPPLE_KEY_ALIAS", "keyAlias") ?: "ripple"
+            keyPassword = signingValue("RIPPLE_KEY_PASSWORD", "keyPassword")
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

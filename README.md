@@ -1,49 +1,79 @@
-# Ripple
-
-Ripple is an Android hydration check-in app. It lets you log drinks, track daily progress, review your history, and schedule reminders during active hours. App data is stored locally on the device.
+<div align="center">
+  <img src="app/src/main/res/drawable-nodpi/ripple_app_logo.png" alt="Ripple app icon" width="88" height="88">
+  <h1>Ripple</h1>
+  <p>A simple, private hydration tracker for Android.</p>
+  <p>
+    <a href="https://github.com/lakshaykamat/ripple/releases/latest">Download APK</a>
+    · <a href="#features">Features</a>
+    · <a href="#build-from-source">Build from source</a>
+  </p>
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white">
+</div>
 
 ## Features
 
-- Log drinks and track progress toward the daily goal of eight drinks.
-- Review weekly progress, goal days, and streaks.
-- Schedule reminders during active hours. The defaults are 8:00 AM to 9:00 PM, every hour; intervals of 30, 45, or 60 minutes are available.
-- Show reminders as a full-screen page when Android allows it. On an unlocked phone, Android may show a heads-up notification instead; tapping it opens the reminder page.
-- Snooze reminders for 15 minutes, choose reminder sound, and optionally confirm check-ins.
-- Test the reminder display and sound from Settings.
+- **Daily check-ins** — Log drinks and see progress toward the daily goal of eight.
+- **History** — Review weekly activity, goal days, and your current streak.
+- **Reminders** — Set active hours and choose a 30-, 45-, or 60-minute interval.
+- **Reminder controls** — Snooze for 15 minutes, toggle sound, and optionally confirm check-ins.
+- **Local storage** — Check-ins and settings are stored on the device.
 
-## Permissions
+## Install
 
-Ripple keeps its main screens behind a permission page until notification access, Android’s Alarms & reminders access, and (on Android versions that expose it) full-screen reminder access are allowed. On Android 12 and newer, allow Ripple under Android Settings → Apps → Special app access → Alarms & reminders. If a permission is denied, the page stays available with buttons to retry or open Android settings.
+Download the signed APK from the [latest release](https://github.com/lakshaykamat/ripple/releases/latest). Ripple requires Android 10 (API 29) or newer. Android may ask you to allow installation from your browser or file manager.
 
-Android controls when it can show a full-screen notification. A fully powered-off phone cannot receive reminders. Alarm volume and Android sound settings also affect whether reminder audio is audible.
+On first launch, follow the permission screen to enable notifications, alarms and reminders, and full-screen reminder access where available. Android decides when to display a full-screen reminder. An unlocked device may show a notification instead. Reminders cannot run while the phone is powered off.
 
-## Project layout
+## Build from source
 
-```text
-app/src/main/java/com/example/ripple/
-├── data/          Local preferences and check-in storage
-├── domain/        Reminder scheduling and app state rules
-├── notifications/ AlarmManager, notification channels, and receivers
-└── ui/
-    ├── alarm/     Full-screen reminder activity and screen
-    ├── screens/   Today, history, settings, and permission screens
-    └── theme/     Compose theme
-```
+### Requirements
 
-The launcher icon image is in `app/src/main/res/drawable-nodpi/ripple_app_logo.png`.
+- Android Studio or the Android SDK command-line tools
+- Android SDK Platform 37 and a compatible Android SDK Build Tools installation
+- JDK 25, as specified by the Gradle daemon configuration
 
-## Build
-
-The project uses the Gradle wrapper. From the repository root, build the debug APK with:
+Open the project in Android Studio, or use the Gradle wrapper from the repository root.
 
 ```sh
 ./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Install it on a connected Android device with:
+On Windows, use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. To install it on a connected device, run `./gradlew :app:installDebug`.
+
+### Signed release builds
+
+Release builds require a private Android signing keystore. Create `.signing/signing.properties` in the repository root with the following values, using your own keystore and passwords.
+
+```properties
+storeFile=.signing/ripple-release.jks
+storePassword=YOUR_STORE_PASSWORD
+keyAlias=ripple
+keyPassword=YOUR_KEY_PASSWORD
+```
+
+Paths are relative to the repository root unless absolute. Alternatively, set `RIPPLE_KEYSTORE_FILE`, `RIPPLE_KEYSTORE_PASSWORD`, `RIPPLE_KEY_ALIAS`, and `RIPPLE_KEY_PASSWORD` in the build environment. Environment variables take precedence over the local file.
 
 ```sh
-./gradlew :app:installDebug
+./gradlew :app:assembleRelease
 ```
 
-The app supports Android API 29 and newer. The project compiles and targets API 37.
+The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. The `.signing/` directory and keystore files are ignored by Git. Keep the keystore and passwords private, and maintain a secure backup. Future updates must use the same signing key as the installed release.
+
+## Project structure
+
+```text
+app/src/main/java/com/example/ripple/
+├── data/           Local check-ins and preferences
+├── domain/         Scheduling rules and app state
+├── notifications/  Alarm scheduling and notification delivery
+└── ui/
+    ├── alarm/      Full-screen reminder
+    ├── screens/    Today, history, settings, and permission screens
+    └── theme/      Compose theme
+```
+
+## Contributing
+
+Issues and pull requests are welcome. For a bug report, include your Android version, device model, and steps to reproduce. Run the unit tests before submitting a change.
