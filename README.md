@@ -8,7 +8,7 @@
 
   <p>
     <a href="https://github.com/lakshaykamat/ripple/releases/latest"><strong>Download APK</strong></a>
-    &nbsp;·&nbsp; <a href="https://lakshaykamat.github.io/ripple/">Project website</a>
+    &nbsp;·&nbsp; <a href="https://ripple-water-reminder.vercel.app/">Project website</a>
     &nbsp;·&nbsp; <a href="https://github.com/lakshaykamat/ripple/issues">Report an issue</a>
   </p>
 

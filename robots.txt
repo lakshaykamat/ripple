@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lakshaykamat.github.io/ripple/sitemap.xml
+Sitemap: https://ripple-water-reminder.vercel.app/sitemap.xml
