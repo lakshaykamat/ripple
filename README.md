@@ -1,50 +1,69 @@
 <div align="center">
-  <img src="app/src/main/res/drawable-nodpi/ripple_app_logo.png" alt="Ripple app icon" width="88" height="88">
+  <img src="app/src/main/res/drawable-nodpi/ripple_app_logo.png" alt="Ripple logo" width="76">
+
   <h1>Ripple</h1>
-  <p>A simple, private hydration tracker for Android.</p>
+
+  <p><strong>A gentler way to build a hydration habit on Android.</strong></p>
+  <p>Scheduled water reminders, quick check-ins, and a simple weekly history.</p>
+
   <p>
-    <a href="https://github.com/lakshaykamat/ripple/releases/latest">Download APK</a>
-    · <a href="#features">Features</a>
-    · <a href="#build-from-source">Build from source</a>
+    <a href="https://github.com/lakshaykamat/ripple/releases/latest"><strong>Download APK</strong></a>
+    &nbsp;·&nbsp; <a href="https://lakshaykamat.github.io/ripple/">Project website</a>
+    &nbsp;·&nbsp; <a href="https://github.com/lakshaykamat/ripple/issues">Report an issue</a>
   </p>
-  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white">
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white">
+
+  <p>
+    <img alt="Android 10 or newer" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white">
+    <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white">
+    <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white">
+  </p>
 </div>
+
+## Overview
+
+Ripple is a lightweight Android app for building a consistent water-drinking routine. It focuses on check-ins and reminders without requiring you to enter a drink volume.
 
 ## Features
 
-- **Daily check-ins** — Log drinks and see progress toward the daily goal of eight.
-- **History** — Review weekly activity, goal days, and your current streak.
-- **Reminders** — Set active hours and choose a 30-, 45-, or 60-minute interval.
-- **Reminder controls** — Snooze for 15 minutes, toggle sound, and optionally confirm check-ins.
-- **Local storage** — Check-ins and settings are stored on the device.
+| Feature | What it does |
+| --- | --- |
+| Scheduled reminders | Set active hours and choose a 30-, 45-, or 60-minute interval. |
+| Daily check-ins | Log a drink and follow progress toward eight daily check-ins. |
+| Weekly history | Review daily totals, goal days, and your current streak. |
+| Reminder controls | Snooze for 15 minutes, adjust sound, and optionally confirm check-ins. |
+| Local storage | Keep check-ins and preferences in Android app storage. |
 
 ## Install
 
-Download the signed APK from the [latest release](https://github.com/lakshaykamat/ripple/releases/latest). Ripple requires Android 10 (API 29) or newer. Android may ask you to allow installation from your browser or file manager.
+1. Open the [latest release](https://github.com/lakshaykamat/ripple/releases/latest) and download the APK.
+2. Open the APK on an Android 10 or newer device. If prompted, allow installation from the app you used to open it.
+3. Launch Ripple and follow the permission screen to configure notifications, exact alarms, and full-screen reminder access where available.
+4. Choose your active hours and interval in Settings.
 
-On first launch, follow the permission screen to enable notifications, alarms and reminders, and full-screen reminder access where available. Android decides when to display a full-screen reminder. An unlocked device may show a notification instead. Reminders cannot run while the phone is powered off.
+Android determines whether a reminder appears full-screen or as a notification. Device settings can affect delivery, and reminders cannot run while the device is powered off.
 
 ## Build from source
 
 ### Requirements
 
 - Android Studio or the Android SDK command-line tools
-- Android SDK Platform 37 and a compatible Android SDK Build Tools installation
-- JDK 25, as specified by the Gradle daemon configuration
+- Android SDK Platform 37 and compatible Android SDK Build Tools
+- JDK 25 for the Gradle daemon, as configured in `gradle/gradle-daemon-jvm.properties`
 
-Open the project in Android Studio, or use the Gradle wrapper from the repository root.
+Clone the repository and run the Gradle wrapper from its root.
 
 ```sh
+git clone https://github.com/lakshaykamat/ripple.git
+cd ripple
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
 ```
 
-On Windows, use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. To install it on a connected device, run `./gradlew :app:installDebug`.
+On Windows, use `.\gradlew.bat` in place of `./gradlew`. The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. To install it on a connected device, run `./gradlew :app:installDebug`.
 
 ### Signed release builds
 
-Release builds require a private Android signing keystore. Create `.signing/signing.properties` in the repository root with the following values, using your own keystore and passwords.
+Create a private `.signing/signing.properties` file with your own keystore details.
 
 ```properties
 storeFile=.signing/ripple-release.jks
@@ -53,27 +72,39 @@ keyAlias=ripple
 keyPassword=YOUR_KEY_PASSWORD
 ```
 
-Paths are relative to the repository root unless absolute. Alternatively, set `RIPPLE_KEYSTORE_FILE`, `RIPPLE_KEYSTORE_PASSWORD`, `RIPPLE_KEY_ALIAS`, and `RIPPLE_KEY_PASSWORD` in the build environment. Environment variables take precedence over the local file.
+Paths are relative to the repository root unless absolute. Alternatively, set `RIPPLE_KEYSTORE_FILE`, `RIPPLE_KEYSTORE_PASSWORD`, `RIPPLE_KEY_ALIAS`, and `RIPPLE_KEY_PASSWORD` in the environment. Environment values take precedence.
 
 ```sh
 ./gradlew :app:assembleRelease
 ```
 
-The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. The `.signing/` directory and keystore files are ignored by Git. Keep the keystore and passwords private, and maintain a secure backup. Future updates must use the same signing key as the installed release.
+The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. Signing files are ignored by Git. Keep the keystore and passwords private, back up the key securely, and use the same signing key for future updates.
 
 ## Project structure
 
 ```text
 app/src/main/java/com/example/ripple/
-├── data/           Local check-ins and preferences
+├── data/           Local preferences and check-ins
 ├── domain/         Scheduling rules and app state
 ├── notifications/  Alarm scheduling and notification delivery
 └── ui/
     ├── alarm/      Full-screen reminder
-    ├── screens/    Today, history, settings, and permission screens
+    ├── screens/    Today, History, Settings, and permission screens
     └── theme/      Compose theme
 ```
 
+The landing page is in `index.html`, with shared styles and the social preview in `site-assets/`. The site can be served locally with `python -m http.server` from the repository root.
+
+## Privacy
+
+Ripple stores check-ins and settings locally and does not require an account. Android backup or device transfer may include app data depending on device settings. Use **Settings → Clear all data** in Ripple to reset saved data. See the [privacy page](privacy.html) for details.
+
 ## Contributing
 
-Issues and pull requests are welcome. For a bug report, include your Android version, device model, and steps to reproduce. Run the unit tests before submitting a change.
+Issues and pull requests are welcome.
+
+1. Open an [issue](https://github.com/lakshaykamat/ripple/issues) for bugs or feature ideas. For bugs, include your device, Android version, and steps to reproduce.
+2. Create a branch and make your change.
+3. Run `./gradlew :app:testDebugUnitTest` and describe the behavior you verified in your pull request.
+
+Please keep signing credentials and generated build files out of commits.
