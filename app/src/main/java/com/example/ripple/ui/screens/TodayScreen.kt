@@ -148,7 +148,7 @@ internal fun TodayScreen(
 @Composable
 internal fun NextCheckInCountdown(config: ReminderPreferences, modifier: Modifier = Modifier) {
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(config.startMinute, config.endMinute, config.intervalMinutes, config.snoozedUntil) {
+    LaunchedEffect(config.startMinute, config.endMinute, config.intervalMinutes, config.activeDays, config.snoozedUntil) {
         while (true) {
             nowMillis = System.currentTimeMillis()
             delay(1_000L)
@@ -159,7 +159,7 @@ internal fun NextCheckInCountdown(config: ReminderPreferences, modifier: Modifie
     val nextMillis = if (config.snoozedUntil > nowMillis) {
         config.snoozedUntil
     } else {
-        ReminderSchedule.nextReminder(config.startMinute, config.endMinute, config.intervalMinutes, now)
+        ReminderSchedule.nextReminder(config.startMinute, config.endMinute, config.intervalMinutes, now, config.activeDays)
             .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
     val secondsRemaining = ((nextMillis - nowMillis + 999L) / 1_000L).coerceAtLeast(0L)

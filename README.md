@@ -27,10 +27,10 @@ Ripple is a lightweight Android app for building a consistent water-drinking rou
 
 | Feature | What it does |
 | --- | --- |
-| Scheduled reminders | Set active hours and choose a 30-, 45-, or 60-minute interval. |
+| Scheduled reminders | Choose active days, hours, and a 30-, 45-, or 60-minute interval. |
 | Daily check-ins | Log a drink and follow progress toward eight daily check-ins. |
 | Weekly history | Review daily totals, goal days, and your current streak. |
-| Reminder controls | Snooze for 15 minutes, adjust sound, and optionally confirm check-ins. |
+| Reminder controls | Snooze for 15 minutes, mute sounds, or choose and preview a water sound. |
 | Local storage | Keep check-ins and preferences in Android app storage. |
 
 ## Install
@@ -38,7 +38,7 @@ Ripple is a lightweight Android app for building a consistent water-drinking rou
 1. Open the [latest release](https://github.com/lakshaykamat/ripple/releases/latest) and download the APK.
 2. Open the APK on an Android 10 or newer device. If prompted, allow installation from the app you used to open it.
 3. Launch Ripple and follow the permission screen to configure notifications, exact alarms, and full-screen reminder access where available.
-4. Choose your active hours and interval in Settings.
+4. Choose your active days, hours, and interval in Settings.
 
 Android determines whether a reminder appears full-screen or as a notification. Device settings can affect delivery, and reminders cannot run while the device is powered off.
 

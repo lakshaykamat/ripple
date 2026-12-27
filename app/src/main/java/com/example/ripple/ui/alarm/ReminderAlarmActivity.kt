@@ -53,6 +53,7 @@ class ReminderAlarmActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        stopReminderSound()
         setIntent(intent)
         isTestAlarm = intent.getBooleanExtra(ReminderNotifications.EXTRA_IS_TEST_ALARM, false)
         soundEnabled = intent.getBooleanExtra(ReminderNotifications.EXTRA_SOUND_ENABLED, false)
@@ -71,9 +72,7 @@ class ReminderAlarmActivity : ComponentActivity() {
         }
         if (reminderRingtone?.isPlaying == true) return
 
-        val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            ?: return
+        val soundUri = ReminderNotifications.reminderSoundUri(this) ?: return
         reminderRingtone = RingtoneManager.getRingtone(applicationContext, soundUri)?.apply {
             audioAttributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)

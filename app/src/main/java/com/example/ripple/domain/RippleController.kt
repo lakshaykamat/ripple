@@ -2,6 +2,7 @@ package com.example.ripple.domain
 
 import android.content.Context
 import com.example.ripple.data.ReminderPreferences
+import com.example.ripple.data.ReminderSound
 import com.example.ripple.data.RipplePreferences
 import com.example.ripple.notifications.ReminderNotifications
 import java.time.DayOfWeek
@@ -44,14 +45,13 @@ internal class RippleController(context: Context) {
         refresh()
     }
 
-    fun setConfirmationEnabled(enabled: Boolean) {
-        preferences.saveConfirmCheckIn(enabled)
+    fun setReminderSound(sound: ReminderSound) {
+        preferences.saveReminderSound(sound)
         refresh()
     }
 
-    fun setActiveHours(startMinute: Int, endMinute: Int) {
-        preferences.saveStart(startMinute)
-        preferences.saveEnd(endMinute)
+    fun setSchedule(startMinute: Int, endMinute: Int, days: Set<DayOfWeek>) {
+        preferences.saveSchedule(startMinute, endMinute, days)
         refresh()
     }
 

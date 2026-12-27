@@ -1,10 +1,13 @@
 package com.example.ripple.domain
 
 import java.time.LocalDateTime
+import java.time.DayOfWeek
 import kotlin.math.ceil
 
 /** Pure scheduling rules for Ripple. Time values are minutes after midnight. */
 internal object ReminderSchedule {
+    val allDays: Set<DayOfWeek> = DayOfWeek.values().toSet()
+
     fun reminderCount(startMinute: Int, endMinute: Int, intervalMinutes: Int): Int {
         require(startMinute in 0..1439 && endMinute in 0..1439)
         require(intervalMinutes > 0)
@@ -12,11 +15,21 @@ internal object ReminderSchedule {
         return ceil(window.toDouble() / intervalMinutes).toInt()
     }
 
-    fun nextReminder(startMinute: Int, endMinute: Int, intervalMinutes: Int, now: LocalDateTime): LocalDateTime {
+    fun nextReminder(
+        startMinute: Int,
+        endMinute: Int,
+        intervalMinutes: Int,
+        now: LocalDateTime,
+        activeDays: Set<DayOfWeek> = allDays,
+    ): LocalDateTime {
+        require(activeDays.isNotEmpty())
         val count = reminderCount(startMinute, endMinute, intervalMinutes)
-        return (0..2).asSequence()
-            .flatMap { day -> (0 until count.coerceAtLeast(1)).asSequence().map { index ->
-                now.toLocalDate().plusDays(day.toLong()).atStartOfDay()
+        // Include yesterday for windows that continue past midnight. Days refer to the window's start date.
+        return (-1..7).asSequence()
+            .map { now.toLocalDate().plusDays(it.toLong()) }
+            .filter { it.dayOfWeek in activeDays }
+            .flatMap { date -> (0 until count.coerceAtLeast(1)).asSequence().map { index ->
+                date.atStartOfDay()
                     .plusMinutes((startMinute + index * intervalMinutes).toLong())
             } }
             .firstOrNull { it.isAfter(now) } ?: now.plusDays(1)

@@ -35,6 +35,11 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
         <receiver android:name=".notifications.ReminderAlarmReceiver" android:exported="false" />
+        <provider
+            android:name=".notifications.ReminderSoundProvider"
+            android:authorities="${applicationId}.reminder-sounds"
+            android:exported="true"
+            android:grantUriPermissions="false" />
         <receiver
             android:name=".notifications.ReminderBootReceiver"
             android:enabled="true"

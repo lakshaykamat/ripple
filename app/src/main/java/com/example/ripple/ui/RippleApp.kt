@@ -43,7 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.ripple.domain.RippleController
 import com.example.ripple.notifications.ReminderNotifications
-import com.example.ripple.ui.screens.ActiveHoursDialog
+import com.example.ripple.ui.screens.ScheduleDialog
 import com.example.ripple.ui.screens.HistoryScreen
 import com.example.ripple.ui.screens.PermissionGateScreen
 import com.example.ripple.ui.screens.RemindersOffScreen
@@ -65,14 +65,15 @@ fun RippleApp(resumeRevision: Int = 0) {
     var route by rememberSaveable { mutableStateOf("today") }
     var historyWeek by rememberSaveable { mutableIntStateOf(0) }
     var showScheduleDialog by remember { mutableStateOf(false) }
-    var showConfirmDialog by remember { mutableStateOf(false) }
     var showClearDataDialog by remember { mutableStateOf(false) }
+    var notificationRequestDenied by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(
         appState.config.remindersEnabled,
         appState.config.startMinute,
         appState.config.endMinute,
         appState.config.intervalMinutes,
+        appState.config.activeDays,
         appState.config.snoozedUntil,
         resumeRevision,
     ) {
@@ -86,6 +87,10 @@ fun RippleApp(resumeRevision: Int = 0) {
             Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
         )
+    }
+
+    fun openSoundSettings() {
+        context.startActivity(ReminderNotifications.soundChannelSettingsIntent(context))
     }
 
     fun openFullScreenSettings() {
@@ -129,6 +134,7 @@ fun RippleApp(resumeRevision: Int = 0) {
     }
 
     val reminderPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationRequestDenied = !granted
         if (granted) controller.setRemindersEnabled(true)
     }
     val testPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -180,6 +186,8 @@ fun RippleApp(resumeRevision: Int = 0) {
                 notificationsEnabled = notificationsAllowed,
                 fullScreenAccessEnabled = fullScreenAlarmAllowed,
                 exactAlarmAccessEnabled = exactAlarmAllowed,
+                notificationSettingsRequired = notificationRequestDenied ||
+                    ReminderNotifications.hasRuntimePermission(context),
                 onRequestNotifications = ::requestNotificationAccess,
                 onOpenNotificationSettings = ::openNotificationSettings,
                 onOpenFullScreenSettings = ::openFullScreenSettings,
@@ -239,7 +247,9 @@ fun RippleApp(resumeRevision: Int = 0) {
                                 onEnableReminders = ::setReminderEnabled,
                                 onSetInterval = controller::setInterval,
                                 onSetSound = controller::setSoundEnabled,
-                                onSetConfirmation = controller::setConfirmationEnabled,
+                                onSetReminderSound = controller::setReminderSound,
+                                onOpenSoundSettings = ::openSoundSettings,
+                                soundMutedByAndroid = ReminderNotifications.soundMutedByAndroid(context),
                                 onOpenSchedule = { showScheduleDialog = true },
                                 notificationsAllowed = notificationsAllowed,
                                 fullScreenAlarmAllowed = fullScreenAlarmAllowed,
@@ -252,11 +262,8 @@ fun RippleApp(resumeRevision: Int = 0) {
                                 count = appState.todayCount,
                                 config = appState.config,
                                 onLogDrink = {
-                                    if (appState.config.confirmCheckIn) showConfirmDialog = true
-                                    else {
-                                        controller.logDrink()
-                                        route = "today"
-                                    }
+                                    controller.logDrink()
+                                    route = "today"
                                 },
                                 onOpenSettings = { route = "settings" },
                             )
@@ -265,49 +272,40 @@ fun RippleApp(resumeRevision: Int = 0) {
                 }
             }
         }
-    }
+        if (permissionsReady && showScheduleDialog) {
+            ScheduleDialog(
+                startMinute = appState.config.startMinute,
+                endMinute = appState.config.endMinute,
+                activeDays = appState.config.activeDays,
+                onDismiss = { showScheduleDialog = false },
+                onSave = { start, end, days ->
+                    controller.setSchedule(start, end, days)
+                    showScheduleDialog = false
+                },
+            )
+        }
 
-    if (permissionsReady && showScheduleDialog) {
-        ActiveHoursDialog(
-            startMinute = appState.config.startMinute,
-            endMinute = appState.config.endMinute,
-            onDismiss = { showScheduleDialog = false },
-            onSave = { start, end ->
-                controller.setActiveHours(start, end)
-                showScheduleDialog = false
-            },
-        )
-    }
-
-    if (permissionsReady && showConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showConfirmDialog = false },
-            title = { Text("Log this check-in?") },
-            text = { Text("Add one drink to today’s progress.") },
-            confirmButton = {
-                TextButton(onClick = { showConfirmDialog = false; controller.logDrink() }) { Text("Log drink") }
-            },
-            dismissButton = { TextButton(onClick = { showConfirmDialog = false }) { Text("Cancel") } },
-        )
-    }
-
-    if (permissionsReady && showClearDataDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearDataDialog = false },
-            title = { Text("Clear all data?") },
-            text = { Text("This deletes saved check-ins and resets your reminder settings on this device.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        controller.clearAllData()
-                        historyWeek = 0
-                        route = "today"
-                        showClearDataDialog = false
-                        scope.launch { snackbarHost.showSnackbar("All saved Ripple data was cleared.") }
-                    },
-                ) { Text("Clear all data", color = Color(0xFF9A3D36)) }
-            },
-            dismissButton = { TextButton(onClick = { showClearDataDialog = false }) { Text("Cancel") } },
-        )
+        if (permissionsReady && showClearDataDialog) {
+            AlertDialog(
+                onDismissRequest = { showClearDataDialog = false },
+                containerColor = Color.White,
+                titleContentColor = ink,
+                textContentColor = muted,
+                title = { Text("Clear all data?") },
+                text = { Text("This deletes saved check-ins and resets your reminder settings on this device.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            controller.clearAllData()
+                            historyWeek = 0
+                            route = "today"
+                            showClearDataDialog = false
+                            scope.launch { snackbarHost.showSnackbar("All saved Ripple data was cleared.") }
+                        },
+                    ) { Text("Clear all data", color = Color(0xFF9A3D36)) }
+                },
+                dismissButton = { TextButton(onClick = { showClearDataDialog = false }) { Text("Cancel") } },
+            )
+        }
     }
 }
